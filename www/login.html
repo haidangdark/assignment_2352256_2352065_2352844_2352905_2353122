@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AsynChat — Login</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+
+<body>
+    <div class="auth-container">
+        <h1>Login</h1>
+        <p class="subtitle">Sign in to AsynChat</p>
+
+        <div id="message" class="message hidden"></div>
+
+        <form id="loginForm" onsubmit="return handleLogin(event)">
+            <div class="form-group">
+                <label for="username">Username</label>
+                <input type="text" id="username" name="username" required placeholder="Enter username"
+                    autocomplete="off">
+            </div>
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password" required placeholder="Enter password">
+            </div>
+            <button type="submit" class="btn btn-primary" id="loginBtn">Login</button>
+        </form>
+
+        <p class="link-text">
+            Don't have an account? <a href="register.html">Register here</a>
+        </p>
+    </div>
+
+    <script>
+        async function handleLogin(e) {
+            e.preventDefault();
+            const username = document.getElementById('username').value.trim();
+            const password = document.getElementById('password').value;
+            const msgEl = document.getElementById('message');
+
+            if (!username || !password) {
+                msgEl.textContent = 'Please fill in all fields';
+                msgEl.className = 'message error';
+                return false;
+            }
+
+            document.getElementById('loginBtn').disabled = true;
+            document.getElementById('loginBtn').textContent = 'Logging in...';
+
+            try {
+                const resp = await fetch('/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password })
+                });
+
+                const data = await resp.json();
+
+                if (data.status === 'success') {
+                    msgEl.textContent = 'Login successful! Redirecting...';
+                    msgEl.className = 'message success';
+                    // Store username in sessionStorage (per-tab) for chat UI
+                    sessionStorage.setItem('username', data.username || username);
+                    sessionStorage.setItem('session_id', data.session_id || '');
+                    setTimeout(() => { window.location.href = 'chat.html'; }, 800);
+                } else {
+                    msgEl.textContent = data.error || 'Login failed';
+                    msgEl.className = 'message error';
+                }
+            } catch (err) {
+                msgEl.textContent = 'Network error: ' + err.message;
+                msgEl.className = 'message error';
+            }
+
+            document.getElementById('loginBtn').disabled = false;
+            document.getElementById('loginBtn').textContent = 'Login';
+            return false;
+        }
+    </script>
+</body>
+
+</html>

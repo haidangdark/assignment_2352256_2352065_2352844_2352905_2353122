@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AsynChat — Register</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+
+<body>
+    <div class="auth-container">
+        <h1>Create Account</h1>
+        <p class="subtitle">Register to join AsynChat</p>
+
+        <div id="message" class="message hidden"></div>
+
+        <form id="registerForm" onsubmit="return handleRegister(event)">
+            <div class="form-group">
+                <label for="username">Username</label>
+                <input type="text" id="username" name="username" required placeholder="Enter username"
+                    autocomplete="off">
+            </div>
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password" required placeholder="Enter password">
+            </div>
+            <div class="form-group">
+                <label for="confirmPassword">Confirm Password</label>
+                <input type="password" id="confirmPassword" name="confirmPassword" required
+                    placeholder="Confirm password">
+            </div>
+            <button type="submit" class="btn btn-primary" id="registerBtn">Register</button>
+        </form>
+
+        <p class="link-text">
+            Already have an account? <a href="login.html">Login here</a>
+        </p>
+    </div>
+
+    <script>
+        async function handleRegister(e) {
+            e.preventDefault();
+            const username = document.getElementById('username').value.trim();
+            const password = document.getElementById('password').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+            const msgEl = document.getElementById('message');
+
+            if (password !== confirmPassword) {
+                msgEl.textContent = 'Passwords do not match';
+                msgEl.className = 'message error';
+                return false;
+            }
+
+            if (username.length < 2 || password.length < 3) {
+                msgEl.textContent = 'Username min 2 chars, password min 3 chars';
+                msgEl.className = 'message error';
+                return false;
+            }
+
+            document.getElementById('registerBtn').disabled = true;
+            document.getElementById('registerBtn').textContent = 'Registering...';
+
+            try {
+                const resp = await fetch('/register', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password })
+                });
+
+                const data = await resp.json();
+
+                if (data.status === 'success') {
+                    msgEl.textContent = 'Registration successful! Redirecting to login...';
+                    msgEl.className = 'message success';
+                    setTimeout(() => { window.location.href = 'login.html'; }, 1500);
+                } else {
+                    msgEl.textContent = data.error || 'Registration failed';
+                    msgEl.className = 'message error';
+                }
+            } catch (err) {
+                msgEl.textContent = 'Network error: ' + err.message;
+                msgEl.className = 'message error';
+            }
+
+            document.getElementById('registerBtn').disabled = false;
+            document.getElementById('registerBtn').textContent = 'Register';
+            return false;
+        }
+    </script>
+</body>
+
+</html>
